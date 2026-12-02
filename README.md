@@ -278,19 +278,15 @@ These settings help improve test execution reliability and simplify debugging.
 ## Project Screenshots
 
 ### GitHub Repository
-
 ![GitHub Repository](screenshots/github-repository.png)
 
 ### GitHub Actions - Successful Execution
-
 ![GitHub Actions Success](screenshots/github-actions-success.png)
 
 ### Allure Report - Overview
-
 ![Allure Overview](screenshots/allure-overview.png)
 
 ### Allure Report - Features
-
 ![Allure Features](screenshots/allure-features.png)
 
 ## Project Goal
