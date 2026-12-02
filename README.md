@@ -1,8 +1,9 @@
+
 # SauceDemo - Playwright E2E Automation
 
-An End-to-End test automation project for [SauceDemo](https://www.saucedemo.com/) using **Playwright** and **TypeScript**.
+An end-to-end test automation project for [SauceDemo](https://www.saucedemo.com/) using **Playwright** and **TypeScript**.
 
-This project demonstrates practical UI automation skills, Page Object Model (POM), reusable fixtures, cross-browser testing, test data management, and automated test reporting with Allure.
+This project demonstrates practical QA Automation skills, including Page Object Model (POM), reusable fixtures, cross-browser testing, test data management, automated test execution, and test reporting with Allure.
 
 ## Tech Stack
 
@@ -19,7 +20,7 @@ This project demonstrates practical UI automation skills, Page Object Model (POM
 
 ## Test Coverage
 
-The project currently contains **30 test scenarios** across four modules.
+This project includes **31 end-to-end test scenarios** covering five main modules.
 
 | Module | Test Scenarios |
 |---|---:|
@@ -27,58 +28,75 @@ The project currently contains **30 test scenarios** across four modules.
 | Inventory | 12 |
 | Cart | 4 |
 | Checkout | 8 |
-| **Total** | **30** |
+| Logout | 1 |
+| **Total** | **31** |
 
-The test suite is configured to run across three browsers: Chromium, Firefox, and WebKit.
+### Cross-Browser Testing
 
-A complete cross-browser execution runs **90 test executions** (30 scenarios × 3 browsers).
+All 31 test scenarios are configured to run on:
+
+- Chromium
+- Firefox
+- WebKit
+
+**Total configured test executions: 93**
 
 ### Covered Scenarios
 
 **Login**
 - Successful login
-- Invalid credentials
-- Empty username and password
+- Invalid password
+- Empty username
+- Empty password
 - Locked-out user validation
+- Empty username and password
 
 **Inventory**
 - Inventory page validation
 - Product count verification
-- Product sorting by name and price
-- Add and remove products from cart
-- Multiple product selection
+- Product sorting by name (A to Z)
+- Product sorting by name (Z to A)
+- Product sorting by price (low to high)
+- Product sorting by price (high to low)
+- Add product to cart
+- Remove product from cart
+- Add multiple products to cart
+- Verify multiple products in cart
+- Remove one product from cart
+- Remove all products from cart
 
 **Cart**
 - Verify added products
-- Remove products
+- Remove products from cart
 - Continue shopping
 - Proceed to checkout
 
 **Checkout**
 - Checkout information page validation
-- Required field validation
+- Empty first name validation
+- Empty last name validation
+- Empty postal code validation
 - Successful order completion
 - Cancel checkout
 - Order total calculation
 - Product price verification
+
+**Logout**
+- Successful logout
 
 ## Project Structure
 
 ```text
 saucedemo-qa/
 │
-├── .github/
-│   └── workflows/
-│       └── playwright.yml
-│
-├── fixtures/
-│   └── test-fixtures.ts
-│
 ├── pages/
 │   ├── LoginPage.ts
 │   ├── InventoryPage.ts
 │   ├── CartPage.ts
 │   └── CheckoutPage.ts
+│
+├── fixtures/
+│   └── test-fixtures.ts
 │
 ├── test-data/
 │   └── users.ts
@@ -87,19 +105,17 @@ saucedemo-qa/
 │   ├── login.spec.ts
 │   ├── inventory.spec.ts
 │   ├── cart.spec.ts
-│   └── checkout.spec.ts
+│   ├── checkout.spec.ts
+│   └── logout.spec.ts
 │
-├── screenshots/
-│   ├── github-repository.png
-│   ├── github-actions-success.png
-│   ├── allure-overview.png
-│   └── allure-features.png
+├── .github/
+│   └── workflows/
+│       └── playwright.yml
 │
-├── .gitignore
-├── .gitattributes
+├── playwright.config.ts
+├── tsconfig.json
 ├── package.json
 ├── package-lock.json
-├── playwright.config.ts
 └── README.md
 ```
 
@@ -107,19 +123,15 @@ saucedemo-qa/
 
 ### Prerequisites
 
-- Node.js
+- Node.js (LTS)
 - npm
 - Git
+- Java 17 (required for Allure Report)
 
 ### Clone the repository
 
 ```bash
-git clone https://github.com/MaryamKordi-Qa/saucedemo-playwright-e2e.git
-```
-
-### Navigate to the project directory
-
-```bash
+git clone https://github.com/MaryamKordi-Qa/saucedemo-playwright-e2e.git saucedemo-qa
 cd saucedemo-qa
 ```
 
@@ -146,16 +158,19 @@ npm test
 ### Run tests in a specific browser
 
 **Chromium**
+
 ```bash
 npm run test:chromium
 ```
 
 **Firefox**
+
 ```bash
 npm run test:firefox
 ```
 
 **WebKit**
+
 ```bash
 npm run test:webkit
 ```
@@ -170,6 +185,18 @@ npx playwright test tests/login.spec.ts
 
 ```bash
 npx playwright test --headed
+```
+
+### List all tests without running them
+
+```bash
+npx playwright test --list
+```
+
+### TypeScript Type Check
+
+```bash
+npm run typecheck
 ```
 
 ## Test Reports
@@ -196,7 +223,7 @@ Open the report:
 npm run allure:open
 ```
 
-Allure reports include test categorization using:
+Allure reports provide test categorization using:
 
 - Epic
 - Feature
@@ -210,14 +237,32 @@ GitHub Actions is configured to automatically execute the Playwright test suite 
 The workflow performs the following steps:
 
 - Checks out the repository.
-- Sets up Node.js and Java.
-- Installs project dependencies.
-- Installs Playwright browsers.
-- Executes the automated test suite.
-- Generates Allure test reports.
+- Sets up Node.js and Java 17.
+- Installs project dependencies using `npm ci`.
+- Runs TypeScript type checking.
+- Installs Playwright browsers and system dependencies.
+- Executes the automated test suite across Chromium, Firefox, and WebKit.
+- Generates the Allure test report when test results are available.
 - Uploads Playwright HTML and Allure reports as workflow artifacts.
 
-This setup enables automated cross-browser test execution and provides accessible test reports for reviewing execution results.
+The workflow also uses retries in CI to help handle intermittent test failures.
+
+This setup supports automated cross-browser testing and provides reports for reviewing test execution results.
+
+## Test Configuration
+
+The Playwright configuration includes:
+
+- Fully parallel test execution.
+- CI-specific retry settings.
+- Single worker execution in CI.
+- Custom action and navigation timeouts.
+- Automatic screenshots on test failure.
+- Video recording retained on failure.
+- Trace collection retained on failure.
+- Multiple browser projects.
+
+These settings help improve test execution reliability and simplify debugging.
 
 ## Key Automation Concepts
 
@@ -227,6 +272,7 @@ This setup enables automated cross-browser test execution and provides accessibl
 - Test data management
 - UI assertions and validations
 - Test categorization and reporting
+- TypeScript type checking
 - Automated CI execution
 
 ## Project Screenshots
@@ -249,4 +295,4 @@ This setup enables automated cross-browser test execution and provides accessibl
 
 ## Project Goal
 
-The goal of this project is to demonstrate practical skills in QA Automation using Playwright and TypeScript, with a focus on maintainable test architecture, reusable components, reliable test execution, cross-browser testing, and clear test reporting.
+The goal of this project is to demonstrate practical QA Automation skills using Playwright and TypeScript, with a focus on maintainable test architecture, reusable components, reliable test execution, cross-browser testing, CI/CD integration, and clear test reporting.
